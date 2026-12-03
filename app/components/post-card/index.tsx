@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import type { ReactNode } from "react";
 
 type CardProps = {
   description: string;
@@ -6,62 +7,55 @@ type CardProps = {
   slug: string;
   date: string;
   tags: string[];
-  author?: { name: string; role: string; imageUrl: string | null };
+  /** Lowercase keywords to mark in the title and description. */
+  keywords?: string[];
 };
 
+/** Wraps every keyword occurrence in a highlighter mark. */
+function highlight(text: string, keywords: string[]): ReactNode {
+  if (keywords.length === 0) return text;
+  const escaped = keywords.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const parts = text.split(new RegExp(`(${escaped.join("|")})`, "gi"));
+  return parts.map((part, i) =>
+    keywords.includes(part.toLowerCase()) ? (
+      <mark key={i} className="marker">
+        {part}
+      </mark>
+    ) : (
+      part
+    ),
+  );
+}
+
+/** One note in a list: title, summary, tags and date. */
 export function Card({
   date,
   description,
   title,
   slug,
   tags,
-  author,
+  keywords = [],
 }: CardProps) {
   return (
-    <article className="flex max-w-xl flex-col items-start justify-between">
-      <div className="flex items-center gap-x-4 text-xs">
-        <time dateTime={date} className="text-gray-400">
-          {date}
-        </time>
-
-        {tags?.map((tag) => (
-          <p
-            key={tag}
-            className="relative z-10 rounded-full bg-gray-800/60 px-3 py-1.5 font-medium text-gray-300 hover:bg-gray-800"
-          >
-            {tag}
-          </p>
-        ))}
-      </div>
-      <div className="group relative grow">
-        <h3 className="mt-3 text-lg/6 font-semibold text-white group-hover:text-gray-300">
-          <Link to={slug}>
-            <span className="absolute inset-0" />
-            {title}
-          </Link>
-        </h3>
-        <p className="mt-5 line-clamp-3 text-sm/6 text-gray-400">
-          {description}
+    <article className="group relative py-7">
+      <h3 className="text-2xl leading-tight font-bold [font-variation-settings:'wdth'_85]">
+        <Link
+          to={slug}
+          className="underline decoration-transparent decoration-2 underline-offset-4 group-hover:decoration-rule"
+        >
+          <span className="absolute inset-0" />
+          {highlight(title, keywords)}
+        </Link>
+      </h3>
+      {description ? (
+        <p className="mt-2 line-clamp-2 text-pencil">
+          {highlight(description, keywords)}
         </p>
-      </div>
-      {author ? (
-        <div className="relative mt-8 flex items-center gap-x-4 justify-self-end">
-          {author?.imageUrl ? (
-            <img
-              alt="author pciture"
-              src={author.imageUrl}
-              className="size-10 rounded-full bg-gray-800"
-            />
-          ) : null}
-          <div className="text-sm/6">
-            <p className="font-semibold text-white">
-              <span className="absolute inset-0" />
-              {author?.name}
-            </p>
-            <p className="text-gray-400">{author?.role}</p>
-          </div>
-        </div>
       ) : null}
+      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-pencil">
+        {date ? <time>{date}</time> : null}
+        {tags.length > 0 ? <span>{tags.join(", ")}</span> : null}
+      </p>
     </article>
   );
 }

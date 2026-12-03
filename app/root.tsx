@@ -11,8 +11,19 @@ import "./app.css";
 import { Error } from "./components/error";
 import { RootLayout } from "./components/layout";
 
-//TODO add favicons
-export const links: Route.LinksFunction = () => [];
+export const links: Route.LinksFunction = () => [
+  { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+  { rel: "preconnect", href: "https://fonts.googleapis.com" },
+  {
+    rel: "preconnect",
+    href: "https://fonts.gstatic.com",
+    crossOrigin: "anonymous",
+  },
+  {
+    rel: "stylesheet",
+    href: "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=swap",
+  },
+];
 
 export function meta() {
   return [{ title: "Dev's Conspectus" }];

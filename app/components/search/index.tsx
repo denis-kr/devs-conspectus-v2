@@ -14,21 +14,27 @@ export function Search({ action, formClasses }: SearchProps) {
     <Form
       method="get"
       action={action}
-      className={cx("flex max-w-md gap-x-4 w-full", formClasses)}
+      role="search"
+      className={cx(
+        "flex w-full max-w-xl items-end gap-3 border-b-2 border-ink pb-1",
+        formClasses,
+      )}
     >
-      <label htmlFor="post" className="sr-only">
-        Post name
+      <label htmlFor="search-notes" className="sr-only">
+        Search notes
       </label>
       <input
-        id="post"
+        id="search-notes"
         name="q"
+        type="search"
         required
         defaultValue={query}
-        className="min-w-0 flex-auto rounded-md bg-white/5 px-3.5 py-2 text-base text-white outline-1 -outline-offset-1 outline-white/10 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6"
+        placeholder="Search notes, e.g. loader"
+        className="min-w-0 flex-auto bg-transparent py-1.5 text-lg text-ink placeholder:text-pencil/70 focus:outline-none"
       />
       <button
         type="submit"
-        className="flex-none rounded-md bg-indigo-500 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+        className="mb-1 flex-none rounded-sm bg-ink px-4 py-1.5 text-sm font-semibold text-paper hover:bg-ink/85"
       >
         Search
       </button>

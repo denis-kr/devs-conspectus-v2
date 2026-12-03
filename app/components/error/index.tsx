@@ -1,36 +1,42 @@
 import { Link } from "react-router";
+import { Page } from "../page";
 
 /**
- *
  * @param props.is404 - When true, shows 404-specific title, description, and code. Otherwise shows generic error content.
  * @returns A styled error page component.
  */
 export function Error({ is404 = false }: { is404?: boolean }) {
-  const title = is404 ? "Page not found" : "Something went wrong";
+  const title = is404 ? "404" : "Error";
+  const heading = is404
+    ? "This page isn’t in the notes."
+    : "This page failed to load.";
   const description = is404
-    ? "Sorry, we couldn’t find the page you’re looking for."
-    : "Sorry about that, maybe try another page)";
+    ? "The link may be out of date, or the note was renamed. Search the notes or start from the index."
+    : "Something went wrong on the server. Reload the page, or go back to the index.";
+
   return (
-    <div className="grid min-h-full place-items-center bg-gray-900 px-6 py-24 sm:py-32 lg:px-8">
-      <div className="text-center">
-        {is404 ? (
-          <p className="text-base font-semibold text-indigo-400">404</p>
-        ) : null}
-        <h1 className="mt-4 text-5xl font-semibold tracking-tight text-balance text-white sm:text-7xl">
-          {title}
-        </h1>
-        <p className="mt-6 text-lg font-medium text-pretty text-gray-400 sm:text-xl/8">
-          {description}
-        </p>
-        <div className="mt-10 flex items-center justify-center gap-x-6">
-          <Link
-            to="/"
-            className="rounded-md bg-indigo-500 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
-          >
-            Go back home
-          </Link>
-        </div>
+    <Page margin={<p>{is404 ? "Page not found" : "Server error"}</p>}>
+      <p aria-hidden="true" className="display text-[clamp(5rem,16vw,9rem)]">
+        {title}
+      </p>
+      <h1 className="mt-6 text-3xl font-bold [font-variation-settings:'wdth'_85]">
+        {heading}
+      </h1>
+      <p className="mt-3 max-w-[56ch] text-lg text-pencil">{description}</p>
+      <div className="mt-8 flex flex-wrap gap-4">
+        <Link
+          to="/"
+          className="rounded-sm bg-ink px-4 py-2 text-sm font-semibold text-paper hover:bg-ink/85"
+        >
+          Go to the index
+        </Link>
+        <Link
+          to="/posts"
+          className="px-1 py-2 text-sm font-semibold underline decoration-rule decoration-2 underline-offset-4 hover:decoration-ink"
+        >
+          Search notes
+        </Link>
       </div>
-    </div>
+    </Page>
   );
 }

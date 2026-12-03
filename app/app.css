@@ -1,17 +1,337 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/*
+ * Dev's Conspectus — "document" theme.
+ * Every page is a sheet of letter-size paper resting on a grey desk,
+ * with a ruler above it and an outline panel beside it on wide screens.
+ * The highlighter marks meaning only: current page and search matches.
+ */
+
 @theme {
-  --font-sans:
-    "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
-    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: var(--canvas);
+  --color-paper: var(--paper);
+  --color-grid: var(--grid);
+  --color-rule: var(--rule);
+  --color-ink: var(--ink);
+  --color-pencil: var(--pencil);
+  --color-highlight: var(--highlight);
+}
+
+:root {
+  --canvas: #e8eaed;
+  --paper: #ffffff;
+  --grid: #eceef0;
+  --rule: #bcc2c7;
+  --ink: #202427;
+  --pencil: #5f666b;
+  --highlight: #f6e34a;
+  --highlight-ink: #202427;
+  --code-bg: #202427;
+  --sheet-shadow:
+    0 1px 2px rgb(32 36 39 / 0.18), 0 2px 8px 2px rgb(32 36 39 / 0.07);
+
+  /* US Letter at 96dpi: 8.5in x 11in, 1in margins. */
+  --sheet-w: 51rem;
+  --sheet-h: 66rem;
+  --sheet-pad: 1.5rem;
+  --side-w: 14rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --canvas: #16181a;
+    --paper: #232629;
+    --grid: #2d3135;
+    --rule: #4a5056;
+    --ink: #e4e7ea;
+    --pencil: #a0a7ad;
+    --code-bg: #16181a;
+    --sheet-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 2px 10px 2px rgb(0 0 0 / 0.3);
+  }
+}
+
+@media (min-width: 640px) {
+  :root {
+    --sheet-pad: 4rem;
+  }
+}
+
+@media (min-width: 900px) {
+  :root {
+    --sheet-pad: 6rem;
+  }
 }
 
 html,
 body {
-  @apply bg-white dark:bg-gray-950;
+  background-color: var(--canvas);
+  color: var(--ink);
+}
 
-  @media (prefers-color-scheme: dark) {
-    color-scheme: dark;
+body {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-variation-settings: "wdth" 100;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--highlight);
+  color: var(--highlight-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---------- Desk: side panel, sheet, empty right column ---------- */
+
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 1rem;
+  padding-inline: 0.75rem;
+}
+
+@media (min-width: 1280px) {
+  .desk {
+    grid-template-columns:
+      minmax(var(--side-w), 1fr) minmax(0, var(--sheet-w))
+      minmax(var(--side-w), 1fr);
+    align-items: start;
+    column-gap: 2.5rem;
+    padding-inline: 1.5rem;
+  }
+}
+
+.side {
+  width: 100%;
+  max-width: var(--sheet-w);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--pencil);
+}
+
+@media (min-width: 1280px) {
+  .side {
+    width: var(--side-w);
+    justify-self: end;
+    position: sticky;
+    top: 6rem;
+  }
+}
+
+.page-stack {
+  width: 100%;
+  max-width: var(--sheet-w);
+}
+
+/* Ruler above the sheet: inch marks with quarter ticks, margins shaded. */
+.ruler {
+  position: relative;
+  height: 1.25rem;
+  margin-bottom: 0.75rem;
+  border-radius: 2px;
+  background:
+    linear-gradient(
+      90deg,
+      var(--grid) var(--sheet-pad),
+      transparent var(--sheet-pad),
+      transparent calc(100% - var(--sheet-pad)),
+      var(--grid) calc(100% - var(--sheet-pad))
+    ),
+    var(--paper);
+  box-shadow: var(--sheet-shadow);
+  overflow: hidden;
+}
+
+.ruler::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, var(--pencil) 0 1px, transparent 1px 6rem)
+      0 0 / 100% 55% no-repeat,
+    repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px 1.5rem)
+      0 0 / 100% 30% no-repeat;
+  opacity: 0.8;
+}
+
+.sheet {
+  width: 100%;
+  min-height: 70vh;
+  padding: calc(var(--sheet-pad) * 0.75) var(--sheet-pad) var(--sheet-pad);
+  background: var(--paper);
+  box-shadow: var(--sheet-shadow);
+}
+
+@media (min-width: 900px) {
+  .sheet {
+    min-height: var(--sheet-h);
+    padding-top: var(--sheet-pad);
+  }
+}
+
+/* Document outline in the side panel. */
+.doc-outline a {
+  display: block;
+  padding: 0.3rem 0.75rem;
+  border-left: 2px solid var(--grid);
+  color: var(--pencil);
+}
+
+.doc-outline a:hover {
+  border-left-color: var(--ink);
+  color: var(--ink);
+}
+
+.doc-outline a[data-depth="3"] {
+  padding-left: 1.75rem;
+}
+
+/* ---------- Type ---------- */
+
+.display {
+  font-weight: 850;
+  font-variation-settings: "wdth" 62;
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+/* Highlighter stroke: slightly uneven, sits behind the lower part of the text. */
+.marker {
+  background-image: linear-gradient(
+    100deg,
+    transparent 0.2em,
+    var(--highlight) 0.3em,
+    var(--highlight) calc(100% - 0.3em),
+    transparent calc(100% - 0.15em)
+  );
+  background-size: 100% 0.72em;
+  background-position: 0 92%;
+  background-repeat: no-repeat;
+  color: inherit;
+  padding-inline: 0.22em;
+  margin-inline: -0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@media (prefers-color-scheme: dark) {
+  .marker {
+    background: var(--highlight);
+    border-radius: 2px;
+    color: var(--highlight-ink);
+  }
+}
+
+mark {
+  background: none;
+  color: inherit;
+}
+
+/* Dotted leader between an index entry and its date. */
+.leader {
+  flex: 1;
+  min-width: 2rem;
+  border-bottom: 2px dotted var(--rule);
+  transform: translateY(-0.35em);
+}
+
+/* ---------- Notes (markdown) ---------- */
+
+.notes {
+  --tw-prose-body: var(--ink);
+  --tw-prose-headings: var(--ink);
+  --tw-prose-lead: var(--pencil);
+  --tw-prose-links: var(--ink);
+  --tw-prose-bold: var(--ink);
+  --tw-prose-counters: var(--pencil);
+  --tw-prose-bullets: var(--rule);
+  --tw-prose-hr: var(--rule);
+  --tw-prose-quotes: var(--ink);
+  --tw-prose-quote-borders: var(--highlight);
+  --tw-prose-captions: var(--pencil);
+  --tw-prose-code: var(--ink);
+  --tw-prose-pre-code: #e2ebe3;
+  --tw-prose-pre-bg: var(--code-bg);
+  --tw-prose-th-borders: var(--rule);
+  --tw-prose-td-borders: var(--grid);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  max-width: none;
+}
+
+.notes :where(h1) {
+  font-weight: 850;
+  font-variation-settings: "wdth" 62;
+  text-transform: uppercase;
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.6em;
+}
+
+.notes :where(h2, h3) {
+  scroll-margin-top: 6rem;
+}
+
+.notes :where(h2) {
+  font-weight: 750;
+  font-variation-settings: "wdth" 85;
+  font-size: 1.6rem;
+  margin-top: 2.2em;
+}
+
+.notes :where(h3) {
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+.notes :where(a) {
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.notes :where(a):hover {
+  text-decoration-color: var(--ink);
+}
+
+.notes :where(code):not(:where(pre code)) {
+  font-weight: 500;
+  background: var(--grid);
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+}
+
+.notes :where(code):not(:where(pre code))::before,
+.notes :where(code):not(:where(pre code))::after {
+  content: none;
+}
+
+.notes :where(pre) {
+  border-radius: 4px;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.notes :where(pre) .hljs {
+  background: transparent;
+  padding: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }

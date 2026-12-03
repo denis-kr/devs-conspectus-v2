@@ -1,56 +1,14 @@
-import { readdir, readFile } from "node:fs/promises";
-import path from "node:path";
-import matter from "gray-matter";
+import { Link } from "react-router";
 import type { Route } from "./+types/posts";
 import { Search } from "../components/search";
 import { Card } from "~/components/post-card";
+import { Page } from "~/components/page";
+import { getPosts, toKeywords } from "~/utils/posts.server";
 
-type PostFrontmatter = {
-  title?: string;
-  date?: string;
-  tags?: string[];
-  id?: string;
-  description?: string;
-  author?: string;
-  authorRole?: string;
-  authorImg?: string;
-};
-
-export async function loader({ request }: Route.LoaderArgs) {
-  const url = new URL(request.url);
-  //TODO maybe use util functions here
-  const query = (url.searchParams.get("q") ?? "").trim().toLowerCase();
-  const keywords = query.split(/\s+/).filter(Boolean);
-
-  const postsDir = path.join(process.cwd(), "posts");
-  const files = await readdir(postsDir, { withFileTypes: true });
-
-  const postFiles = files
-    .filter((file) => file.isFile() && file.name.endsWith(".md"))
-    .map((file) => file.name);
-
-  const posts = await Promise.all(
-    postFiles.map(async (filename) => {
-      const content = await readFile(path.join(postsDir, filename), "utf8");
-      const { data } = matter(content);
-      const frontmatter = data as PostFrontmatter;
-
-      return {
-        filename,
-        slug: filename.replace(/\.md$/, ""),
-        title: frontmatter.title ?? filename,
-        date: frontmatter.date ?? "",
-        tags: frontmatter.tags ?? [],
-        id: frontmatter.id ?? crypto.randomUUID(),
-        description: frontmatter.description ?? "",
-        author: {
-          name: frontmatter.author ?? "",
-          role: frontmatter.authorRole ?? "",
-          imageUrl: frontmatter.authorImg ?? null,
-        },
-      };
-    }),
-  );
+export async function loader({ url }: Route.LoaderArgs) {
+  const query = url.searchParams.get("q")?.trim() ?? "";
+  const keywords = toKeywords(query);
+  const posts = await getPosts();
 
   const filteredPosts =
     keywords.length === 0
@@ -60,28 +18,48 @@ export async function loader({ request }: Route.LoaderArgs) {
           return keywords.some((keyword) => haystack.includes(keyword));
         });
 
-  return { posts: filteredPosts };
+  return { posts: filteredPosts, query, keywords, total: posts.length };
 }
 
 export default function Posts({ loaderData }: Route.ComponentProps) {
+  const { posts, query, keywords, total } = loaderData;
+
   return (
-    <div className="bg-gray-900 py-24 sm:py-32">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl lg:mx-0">
-          <h2 className="text-4xl font-semibold tracking-tight text-pretty text-white sm:text-5xl">
-            Dev&apos;s Conspectus
-          </h2>
-          <p className="mt-2 text-lg/8 text-gray-300">
-            Refresh your knowledge. Stay on top of it.
-          </p>
-          <Search formClasses="mt-6" />
-        </div>
-        <div className="mx-auto mt-10 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-16 border-t border-gray-700 pt-10 sm:mt-16 sm:pt-16 lg:mx-0 lg:max-w-none lg:grid-cols-3">
-          {loaderData?.posts?.map((post) => (
-            <Card key={post.id} {...post} />
+    <Page
+      margin={
+        <p aria-live="polite">
+          {query
+            ? `${posts.length} of ${total} notes match “${query}”`
+            : `${total} notes, A–Z`}
+        </p>
+      }
+    >
+      <h1 className="display text-[clamp(3.5rem,9vw,6.5rem)]">Posts</h1>
+      <Search formClasses="mt-8" />
+
+      {posts.length > 0 ? (
+        <div className="mt-8 divide-y divide-grid border-y border-grid">
+          {posts.map((post) => (
+            <Card key={post.slug} {...post} keywords={keywords} />
           ))}
         </div>
-      </div>
-    </div>
+      ) : (
+        <div className="mt-12 max-w-xl">
+          <p className="text-xl font-semibold">
+            No notes mention “{query}” yet.
+          </p>
+          <p className="mt-2 text-pencil">
+            Search looks at titles and summaries. Try a shorter word, or{" "}
+            <Link
+              to="/posts"
+              className="font-semibold text-ink underline decoration-rule decoration-2 underline-offset-4 hover:decoration-ink"
+            >
+              see all notes
+            </Link>
+            .
+          </p>
+        </div>
+      )}
+    </Page>
   );
 }

@@ -13,6 +13,7 @@ export default [
       index("routes/posts.tsx"),
       route(":id", "routes/post.tsx"),
     ]),
+    route("learning", "routes/learning.tsx"),
     route("*", "routes/not-found.tsx"),
   ]),
 ] satisfies RouteConfig;
