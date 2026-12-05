@@ -297,6 +297,19 @@ mark {
   font-size: 1.2rem;
 }
 
+.notes :where(strong) {
+  font-weight: 900;
+  background: linear-gradient(
+    transparent 62%,
+    var(--grid) 62%,
+    var(--grid) 92%,
+    transparent 92%
+  );
+  padding: 0 0.1em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
 .notes :where(a) {
   text-decoration-color: var(--rule);
   text-decoration-thickness: 2px;
